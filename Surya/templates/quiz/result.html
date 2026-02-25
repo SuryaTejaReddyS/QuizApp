@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result - QuizApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center py-5">
+                <h2 class="mb-3">{{ quiz.title }}</h2>
+
+                {% if attempt.percentage >= 80 %}
+                <i class="bi bi-emoji-laughing display-1 text-success"></i>
+                <h3 class="text-success mt-2">Excellent!</h3>
+                {% elif attempt.percentage >= 50 %}
+                <i class="bi bi-emoji-smile display-1 text-warning"></i>
+                <h3 class="text-warning mt-2">Good Job!</h3>
+                {% else %}
+                <i class="bi bi-emoji-frown display-1 text-danger"></i>
+                <h3 class="text-danger mt-2">Keep Trying!</h3>
+                {% endif %}
+
+                <div class="display-4 fw-bold my-3">
+                    {{ attempt.score }} / {{ attempt.total }}
+                </div>
+                <div class="mb-3">
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar
+                            {% if attempt.percentage >= 80 %}bg-success
+                            {% elif attempt.percentage >= 50 %}bg-warning
+                            {% else %}bg-danger{% endif %}"
+                             style="width: {{ attempt.percentage }}%;">
+                            {{ attempt.percentage }}%
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted">
+                    <i class="bi bi-stopwatch me-1"></i>
+                    Time taken: {{ attempt.time_taken // 60 }}m {{ attempt.time_taken % 60 }}s
+                </p>
+            </div>
+        </div>
+
+        <h4 class="mb-3"><i class="bi bi-card-checklist me-2"></i>Answer Breakdown</h4>
+
+        {% for question in questions %}
+        <div class="card mb-3 border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">
+                    <span class="badge bg-dark me-2">{{ loop.index }}</span>
+                    {{ question.text }}
+                </h5>
+                <div class="row g-2">
+                    {% for option in question.options %}
+                    {% set is_selected = (option.id | string) == user_answers.get(question.id | string, '') %}
+                    <div class="col-md-6">
+                        <div class="p-2 rounded
+                            {% if option.is_correct %}answer-correct
+                            {% elif is_selected and not option.is_correct %}answer-wrong
+                            {% else %}bg-light{% endif %}">
+                            <strong>{{ ['A', 'B', 'C', 'D'][loop.index0] }}.</strong>
+                            {{ option.text }}
+                            {% if option.is_correct %}
+                            <i class="bi bi-check-circle-fill text-success ms-1"></i>
+                            {% elif is_selected and not option.is_correct %}
+                            <i class="bi bi-x-circle-fill text-danger ms-1"></i>
+                            {% endif %}
+                            {% if is_selected %}
+                            <span class="badge bg-secondary ms-1">Your answer</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="text-center my-4">
+            <a href="{{ url_for('main.quiz_list') }}" class="btn btn-primary me-2">
+                <i class="bi bi-collection me-1"></i>More Quizzes
+            </a>
+            <a href="{{ url_for('main.leaderboard') }}" class="btn btn-outline-primary">
+                <i class="bi bi-trophy me-1"></i>Leaderboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

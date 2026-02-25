@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if quiz else 'Create' }} Quiz - QuizApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+                <li class="breadcrumb-item active">{{ 'Edit' if quiz else 'Create' }} Quiz</li>
+            </ol>
+        </nav>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4">
+                    <i class="bi bi-{{ 'pencil' if quiz else 'plus-circle' }} me-2"></i>
+                    {{ 'Edit' if quiz else 'Create New' }} Quiz
+                </h3>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-semibold">Quiz Title</label>
+                        {{ form.title(class="form-control", placeholder="e.g. Python Basics") }}
+                        {% for error in form.title.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-semibold">Description</label>
+                        {{ form.description(class="form-control", rows="3", placeholder="Brief description of the quiz...") }}
+                        {% for error in form.description.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="time_limit" class="form-label fw-semibold">Time Limit (minutes)</label>
+                        {{ form.time_limit(class="form-control", placeholder="e.g. 10") }}
+                        <div class="form-text">How many minutes students have to complete the quiz.</div>
+                        {% for error in form.time_limit.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            {{ form.is_published(class="form-check-input") }}
+                            <label class="form-check-label fw-semibold" for="is_published">
+                                Published
+                            </label>
+                            <div class="form-text">Only published quizzes are visible to students.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

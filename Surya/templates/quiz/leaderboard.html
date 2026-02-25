@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - QuizApp{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-trophy me-2"></i>Leaderboard</h2>
+
+{% if scores %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student</th>
+                        <th>Quiz</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Time Taken</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt, user, quiz in scores %}
+                    <tr class="{{ 'table-warning' if user.id == current_user.id else '' }}">
+                        <td>
+                            {% if loop.index == 1 %}
+                            <span class="rank-1 fs-5"><i class="bi bi-trophy-fill"></i></span>
+                            {% elif loop.index == 2 %}
+                            <span class="rank-2 fs-5"><i class="bi bi-trophy-fill"></i></span>
+                            {% elif loop.index == 3 %}
+                            <span class="rank-3 fs-5"><i class="bi bi-trophy-fill"></i></span>
+                            {% else %}
+                            <span class="ms-1">{{ loop.index }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-semibold">
+                            {{ user.username }}
+                            {% if user.id == current_user.id %}
+                            <span class="badge bg-primary ms-1">You</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ quiz.title }}</td>
+                        <td>{{ attempt.score }} / {{ attempt.total }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1" style="height: 8px; width: 80px;">
+                                    <div class="progress-bar
+                                        {% if attempt.percentage >= 80 %}bg-success
+                                        {% elif attempt.percentage >= 50 %}bg-warning
+                                        {% else %}bg-danger{% endif %}"
+                                         style="width: {{ attempt.percentage }}%;">
+                                    </div>
+                                </div>
+                                <span class="small">{{ attempt.percentage }}%</span>
+                            </div>
+                        </td>
+                        <td>{{ attempt.time_taken // 60 }}m {{ attempt.time_taken % 60 }}s</td>
+                        <td>{{ attempt.finished_at.strftime('%d %b %Y') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-trophy display-1"></i>
+    <p class="mt-3">No scores yet. Be the first on the leaderboard!</p>
+    <a href="{{ url_for('main.quiz_list') }}" class="btn btn-primary">
+        <i class="bi bi-play-circle me-1"></i>Take a Quiz
+    </a>
+</div>
+{% endif %}
+{% endblock %}

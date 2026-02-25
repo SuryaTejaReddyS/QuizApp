@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} - QuizApp{% endblock %}
+
+{% block content %}
+<input type="hidden" id="time-limit" value="{{ time_limit }}">
+
+<div class="sticky-top bg-white py-2 border-bottom mb-4" style="z-index: 1020;">
+    <div class="d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">{{ quiz.title }}</h4>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-muted small">
+                {{ questions | length }} questions
+            </span>
+            <h4 class="mb-0">
+                <span id="timer-display" class="badge bg-primary">
+                    <i class="bi bi-stopwatch me-1"></i>--:--
+                </span>
+            </h4>
+        </div>
+    </div>
+</div>
+
+<form method="POST" id="quiz-form" action="{{ url_for('main.take_quiz', quiz_id=quiz.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% for question in questions %}
+    <div class="card question-card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="mb-3">
+                <span class="badge bg-dark me-2">{{ loop.index }}</span>
+                {{ question.text }}
+            </h5>
+
+            <div class="row g-2">
+                {% for option in question.options %}
+                <div class="col-md-6">
+                    <label class="option-label d-block p-3 rounded border cursor-pointer">
+                        <input type="radio" class="option-radio form-check-input me-2"
+                               name="question_{{ question.id }}"
+                               value="{{ option.id }}">
+                        <strong>{{ ['A', 'B', 'C', 'D'][loop.index0] }}.</strong>
+                        {{ option.text }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="text-center mb-5">
+        <button type="submit" class="btn btn-success btn-lg px-5">
+            <i class="bi bi-check-circle me-1"></i>Submit Quiz
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/timer.js') }}"></script>
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

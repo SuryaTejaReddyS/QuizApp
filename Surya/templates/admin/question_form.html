@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if question else 'Add' }} Question - QuizApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('admin.manage_questions', quiz_id=quiz.id) }}">{{ quiz.title }}</a>
+                </li>
+                <li class="breadcrumb-item active">{{ 'Edit' if question else 'Add' }} Question</li>
+            </ol>
+        </nav>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4">
+                    <i class="bi bi-{{ 'pencil' if question else 'plus-circle' }} me-2"></i>
+                    {{ 'Edit' if question else 'Add New' }} Question
+                </h3>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-4">
+                        <label for="text" class="form-label fw-semibold">Question Text</label>
+                        {{ form.text(class="form-control", rows="3", placeholder="Enter the question...") }}
+                        {% for error in form.text.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <h5 class="mb-3">
+                        <i class="bi bi-list-ul me-1"></i>Options
+                        <small class="text-muted">(select the correct answer)</small>
+                    </h5>
+
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <div class="input-group-text">
+                                {{ form.correct_option(class="", id="correct_a") }}
+                            </div>
+                            <span class="input-group-text fw-bold">A</span>
+                            {{ form.option_a(class="form-control", placeholder="Option A") }}
+                        </div>
+                        {% for error in form.option_a.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <div class="input-group-text">
+                                <input type="radio" name="correct_option" value="b"
+                                       {% if form.correct_option.data == 'b' %}checked{% endif %}>
+                            </div>
+                            <span class="input-group-text fw-bold">B</span>
+                            {{ form.option_b(class="form-control", placeholder="Option B") }}
+                        </div>
+                        {% for error in form.option_b.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <div class="input-group-text">
+                                <input type="radio" name="correct_option" value="c"
+                                       {% if form.correct_option.data == 'c' %}checked{% endif %}>
+                            </div>
+                            <span class="input-group-text fw-bold">C</span>
+                            {{ form.option_c(class="form-control", placeholder="Option C") }}
+                        </div>
+                        {% for error in form.option_c.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="input-group">
+                            <div class="input-group-text">
+                                <input type="radio" name="correct_option" value="d"
+                                       {% if form.correct_option.data == 'd' %}checked{% endif %}>
+                            </div>
+                            <span class="input-group-text fw-bold">D</span>
+                            {{ form.option_d(class="form-control", placeholder="Option D") }}
+                        </div>
+                        {% for error in form.option_d.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {% for error in form.correct_option.errors %}
+                    <div class="text-danger small mb-3">{{ error }}</div>
+                    {% endfor %}
+
+                    <div class="d-flex gap-2">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('admin.manage_questions', quiz_id=quiz.id) }}"
+                           class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
